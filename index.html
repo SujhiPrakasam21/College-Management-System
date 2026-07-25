@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ashgrove College — Management Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+  /* ===================== TOKENS ===================== */
+  :root{
+    --ink:        #17223B;   /* primary text / deep navy */
+    --ink-soft:   #4A567A;   /* secondary text */
+    --paper:      #F2EFE5;   /* warm paper background */
+    --paper-dim:  #E8E3D3;   /* card / panel background */
+    --brass:      #A9812F;   /* accent — brass */
+    --brass-dark: #7E611F;
+    --maroon:     #7A2530;   /* accent — seal maroon */
+    --line:       #D8D1BC;   /* hairline rule */
+    --white:      #FFFDF8;
+
+    --display: 'Fraunces', Georgia, serif;
+    --body:    'Inter', -apple-system, Segoe UI, sans-serif;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    font-family:var(--body);
+    color:var(--ink);
+    background:var(--paper);
+    line-height:1.6;
+  }
+
+  img,svg{ display:block; max-width:100%; }
+
+  a{ color:inherit; text-decoration:none; }
+
+  ul{ list-style:none; }
+
+  .wrap{
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 32px;
+  }
+
+  h1,h2,h3,h4{
+    font-family:var(--display);
+    font-weight:600;
+    letter-spacing:-0.01em;
+    color:var(--ink);
+  }
+
+  .eyebrow{
+    font-family:var(--body);
+    font-size:12.5px;
+    font-weight:600;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--maroon);
+  }
+
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:13px 26px;
+    border-radius:2px;
+    font-family:var(--body);
+    font-weight:600;
+    font-size:14.5px;
+    letter-spacing:0.01em;
+    cursor:pointer;
+    border:1.5px solid transparent;
+    transition:transform .18s ease, background .18s ease, color .18s ease, border-color .18s ease;
+  }
+  .btn:hover{ transform:translateY(-2px); }
+  .btn:focus-visible{ outline:3px solid var(--brass); outline-offset:3px; }
+
+  .btn-primary{ background:var(--ink); color:var(--white); }
+  .btn-primary:hover{ background:var(--maroon); }
+
+  .btn-ghost{ background:transparent; color:var(--ink); border-color:var(--ink); }
+  .btn-ghost:hover{ background:var(--ink); color:var(--white); }
+
+  .btn-on-dark{ background:var(--brass); color:var(--ink); }
+  .btn-on-dark:hover{ background:var(--white); }
+
+  /* ===================== SEAL (signature element) ===================== */
+  .seal{
+    width:64px; height:64px;
+    flex-shrink:0;
+  }
+  .seal circle{ fill:none; stroke:currentColor; }
+  .seal-mark{ fill:currentColor; font-family:var(--display); }
+
+  /* ===================== HEADER ===================== */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(242,239,229,0.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 32px;
+    max-width:1180px; margin:0 auto;
+  }
+  .brand{ display:flex; align-items:center; gap:12px; color:var(--ink); }
+  .brand-name{ font-family:var(--display); font-size:20px; font-weight:600; line-height:1.1; }
+  .brand-sub{ font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-soft); }
+
+  .nav-links{ display:flex; gap:34px; align-items:center; }
+  .nav-links a{
+    font-size:14px; font-weight:500; color:var(--ink-soft);
+    position:relative; padding:4px 0;
+    transition:color .15s ease;
+  }
+  .nav-links a::after{
+    content:""; position:absolute; left:0; right:0; bottom:-2px; height:2px;
+    background:var(--brass); transform:scaleX(0); transform-origin:left;
+    transition:transform .2s ease;
+  }
+  .nav-links a:hover{ color:var(--ink); }
+  .nav-links a:hover::after{ transform:scaleX(1); }
+
+  .nav-cta{ display:flex; gap:12px; align-items:center; }
+
+  .nav-toggle{ display:none; background:none; border:none; cursor:pointer; }
+  .nav-toggle span{ display:block; width:24px; height:2px; background:var(--ink); margin:5px 0; }
+
+  /* ===================== HERO ===================== */
+  .hero{
+    padding:96px 0 80px;
+    background:
+      radial-gradient(700px 380px at 88% -10%, rgba(169,129,47,0.14), transparent 60%),
+      var(--paper);
+    position:relative;
+    overflow:hidden;
+  }
+  .hero-grid{
+    display:grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap:56px;
+    align-items:center;
+  }
+  .hero .eyebrow{ margin-bottom:18px; display:flex; align-items:center; gap:10px; }
+  .hero .eyebrow::before{ content:""; width:28px; height:1px; background:var(--maroon); display:inline-block; }
+
+  .hero h1{
+    font-size:clamp(38px, 5vw, 60px);
+    line-height:1.06;
+    margin-bottom:22px;
+  }
+  .hero h1 em{ font-style:italic; color:var(--maroon); }
+
+  .hero p.lead{
+    font-size:17.5px; color:var(--ink-soft); max-width:480px; margin-bottom:34px;
+  }
+
+  .hero-actions{ display:flex; gap:14px; flex-wrap:wrap; margin-bottom:46px; }
+
+  .stat-row{ display:flex; gap:36px; flex-wrap:wrap; }
+  .stat b{ display:block; font-family:var(--display); font-size:28px; color:var(--ink); }
+  .stat span{ font-size:12.5px; color:var(--ink-soft); letter-spacing:.04em; }
+
+  /* hero visual: seal-of-arms composition */
+  .hero-visual{
+    position:relative;
+    aspect-ratio:1/1;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .crest{
+    width:100%; max-width:400px;
+  }
+
+  /* ===================== NOTICE STRIP ===================== */
+  .notice-strip{
+    background:var(--ink); color:var(--paper);
+    overflow:hidden; white-space:nowrap; position:relative;
+    border-top:1px solid var(--brass); border-bottom:1px solid var(--brass);
+  }
+  .notice-track{
+    display:inline-flex; gap:60px; padding:11px 0;
+    animation:scroll 28s linear infinite;
+  }
+  .notice-track span{ font-size:13px; letter-spacing:.02em; color:#D9CFAE; }
+  .notice-track b{ color:var(--brass); font-weight:600; }
+  @keyframes scroll{ from{ transform:translateX(0);} to{ transform:translateX(-50%);} }
+  @media (prefers-reduced-motion:reduce){ .notice-track{ animation:none; } }
+
+  /* ===================== SECTION SHELL ===================== */
+  section{ padding:96px 0; }
+  .section-head{
+    max-width:640px; margin-bottom:56px;
+  }
+  .section-head h2{ font-size:clamp(28px,3.4vw,40px); margin-top:14px; }
+  .section-head p{ color:var(--ink-soft); margin-top:14px; font-size:15.5px; }
+
+  .divider{ height:1px; background:var(--line); }
+
+  /* ===================== ABOUT ===================== */
+  .about{ background:var(--white); }
+  .about-grid{
+    display:grid; grid-template-columns: 0.85fr 1.15fr; gap:64px; align-items:start;
+  }
+  .about-figure{
+    background:var(--ink); color:var(--paper);
+    padding:40px; position:relative; min-height:340px;
+    display:flex; flex-direction:column; justify-content:space-between;
+  }
+  .about-figure .quote{
+    font-family:var(--display); font-style:italic; font-size:21px; line-height:1.45;
+  }
+  .about-figure .attribution{ font-size:12.5px; color:#C7BE9E; margin-top:18px; }
+  .about-figure .seal{ color:var(--brass); }
+
+  .about-copy p{ color:var(--ink-soft); margin-bottom:18px; font-size:15.5px; }
+  .pillars{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:32px; }
+  .pillar{ border-top:2px solid var(--brass); padding-top:14px; }
+  .pillar b{ display:block; font-family:var(--display); font-size:15.5px; margin-bottom:6px; }
+  .pillar span{ font-size:13.5px; color:var(--ink-soft); }
+
+  /* ===================== PROGRAMS ===================== */
+  .programs{ background:var(--paper); }
+  .program-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:1px;
+    background:var(--line); border:1px solid var(--line);
+  }
+  .program-card{
+    background:var(--paper); padding:32px 30px; display:flex; flex-direction:column; gap:14px;
+    transition:background .2s ease;
+  }
+  .program-card:hover{ background:var(--white); }
+  .program-tag{
+    font-size:11.5px; font-weight:600; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--brass-dark);
+  }
+  .program-card h3{ font-size:20px; }
+  .program-card p{ font-size:14px; color:var(--ink-soft); flex:1; }
+  .program-meta{
+    display:flex; justify-content:space-between; font-size:12.5px; color:var(--ink-soft);
+    border-top:1px solid var(--line); padding-top:14px;
+  }
+  .program-meta b{ color:var(--ink); }
+
+  /* ===================== ADMISSIONS (numbered — real sequence) ===================== */
+  .admissions{ background:var(--ink); color:var(--paper); }
+  .admissions .section-head h2, .admissions .eyebrow{ color:var(--paper); }
+  .admissions .eyebrow{ color:var(--brass); }
+  .admissions .section-head p{ color:#B9C0D4; }
+
+  .steps{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:0;
+    border-top:1px solid rgba(242,239,229,0.18);
+  }
+  .step{
+    padding:34px 26px 0; border-right:1px solid rgba(242,239,229,0.18);
+  }
+  .step:last-child{ border-right:none; }
+  .step .num{
+    font-family:var(--display); font-size:15px; color:var(--brass); margin-bottom:14px;
+  }
+  .step h4{ color:var(--paper); font-size:17px; margin-bottom:10px; }
+  .step p{ font-size:13.5px; color:#B9C0D4; }
+
+  /* ===================== FACULTY ===================== */
+  .faculty{ background:var(--white); }
+  .faculty-grid{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:28px;
+  }
+  .faculty-card{ text-align:left; }
+  .avatar{
+    width:100%; aspect-ratio:4/5; background:var(--paper-dim);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--ink-soft); margin-bottom:16px; position:relative; overflow:hidden;
+  }
+  .avatar::after{
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(160deg, transparent 55%, rgba(122,37,48,0.16) 100%);
+  }
+  .avatar span{ font-family:var(--display); font-size:34px; z-index:1; }
+  .faculty-card h4{ font-size:16.5px; }
+  .faculty-card .role{ font-size:12.5px; color:var(--maroon); margin:4px 0 8px; font-weight:600; }
+  .faculty-card p{ font-size:13px; color:var(--ink-soft); }
+
+  /* ===================== CONTACT ===================== */
+  .contact{ background:var(--paper-dim); }
+  .contact-grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:64px;
+  }
+  .field{ margin-bottom:18px; }
+  .field label{
+    display:block; font-size:12.5px; font-weight:600; letter-spacing:.03em;
+    margin-bottom:7px; color:var(--ink-soft);
+  }
+  .field input, .field select, .field textarea{
+    width:100%; padding:12px 14px; font-family:var(--body); font-size:14.5px;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    border-radius:2px;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{
+    outline:none; border-color:var(--brass);
+  }
+  .field-row{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+
+  .info-block{ margin-bottom:30px; }
+  .info-block .eyebrow{ margin-bottom:10px; }
+  .info-block h3{ font-size:19px; margin-bottom:6px; }
+  .info-block p{ color:var(--ink-soft); font-size:14.5px; }
+
+  /* ===================== FOOTER ===================== */
+  footer{ background:var(--ink); color:#B9C0D4; padding:56px 0 28px; }
+  .footer-grid{
+    display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:40px;
+    padding-bottom:40px; border-bottom:1px solid rgba(242,239,229,0.14);
+  }
+  .footer-brand{ display:flex; gap:12px; align-items:center; margin-bottom:14px; color:var(--paper); }
+  .footer-brand .seal{ color:var(--brass); width:40px; height:40px; }
+  .footer-col h5{
+    font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--brass);
+    margin-bottom:16px; font-weight:600;
+  }
+  .footer-col a{ display:block; font-size:13.5px; margin-bottom:10px; color:#B9C0D4; transition:color .15s; }
+  .footer-col a:hover{ color:var(--paper); }
+  .footer-bottom{
+    display:flex; justify-content:space-between; padding-top:24px; font-size:12.5px; color:#8791AC;
+    flex-wrap:wrap; gap:10px;
+  }
+
+  /* ===================== RESPONSIVE ===================== */
+  @media (max-width: 960px){
+    .hero-grid{ grid-template-columns:1fr; }
+    .hero-visual{ max-width:280px; margin:0 auto; }
+    .about-grid{ grid-template-columns:1fr; }
+    .program-grid{ grid-template-columns:repeat(2,1fr); }
+    .steps{ grid-template-columns:repeat(2,1fr); }
+    .step{ border-bottom:1px solid rgba(242,239,229,0.18); padding-bottom:24px; }
+    .faculty-grid{ grid-template-columns:repeat(2,1fr); }
+    .contact-grid{ grid-template-columns:1fr; }
+    .footer-grid{ grid-template-columns:1fr 1fr; }
+  }
+
+  @media (max-width: 680px){
+    .nav-links, .nav-cta .btn-ghost{ display:none; }
+    .nav-toggle{ display:block; }
+    .program-grid{ grid-template-columns:1fr; }
+    .steps{ grid-template-columns:1fr; }
+    .faculty-grid{ grid-template-columns:1fr; }
+    .pillars{ grid-template-columns:1fr; }
+    .field-row{ grid-template-columns:1fr; }
+    .footer-grid{ grid-template-columns:1fr; }
+    .stat-row{ gap:24px; }
+    section{ padding:64px 0; }
+  }
+
+  /* Focus visibility for accessibility */
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible{
+    outline:3px solid var(--brass); outline-offset:2px;
+  }
+</style>
+</head>
+<body>
+
+  <!-- ===================== HEADER ===================== -->
+  <header>
+    <nav class="nav">
+      <a href="#" class="brand">
+        <svg class="seal" viewBox="0 0 64 64" style="color:var(--maroon)">
+          <circle cx="32" cy="32" r="29" stroke-width="1.5"/>
+          <circle cx="32" cy="32" r="23" stroke-width="1"/>
+          <text x="32" y="39" text-anchor="middle" class="seal-mark" font-size="22">A</text>
+        </svg>
+        <span>
+          <span class="brand-name" style="display:block;">Ashgrove College</span>
+          <span class="brand-sub">Est. 1894 · Management Portal</span>
+        </span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#programs">Programs</a></li>
+        <li><a href="#admissions">Admissions</a></li>
+        <li><a href="#faculty">Faculty</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <div class="nav-cta">
+        <a href="#" class="btn btn-ghost">Student Login</a>
+        <a href="#admissions" class="btn btn-primary">Apply Now</a>
+      </div>
+      <button class="nav-toggle" aria-label="Open menu"><span></span><span></span><span></span></button>
+    </nav>
+  </header>
+
+  <!-- ===================== HERO ===================== -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Founded 1894 · Accredited Since 1952</p>
+        <h1>Where disciplined <em>curiosity</em> becomes a career.</h1>
+        <p class="lead">Ashgrove College brings admissions, academics, faculty records, and campus life together in one place — for students, staff, and the registrar's office alike.</p>
+        <div class="hero-actions">
+          <a href="#admissions" class="btn btn-primary">Begin Application</a>
+          <a href="#programs" class="btn btn-ghost">Explore Programs</a>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><b>132</b><span>Years of instruction</span></div>
+          <div class="stat"><b>6,400</b><span>Enrolled students</span></div>
+          <div class="stat"><b>41</b><span>Degree programs</span></div>
+          <div class="stat"><b>1:11</b><span>Faculty ratio</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <svg class="crest" viewBox="0 0 400 400" style="color:var(--ink)">
+          <circle cx="200" cy="200" r="188" fill="none" stroke="currentColor" stroke-width="1"/>
+          <circle cx="200" cy="200" r="164" fill="none" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+          <circle cx="200" cy="200" r="150" fill="var(--paper-dim)" stroke="var(--brass)" stroke-width="2"/>
+          <text x="200" y="150" text-anchor="middle" font-family="Fraunces" font-size="15" letter-spacing="4" fill="var(--maroon)">ASHGROVE</text>
+          <text x="200" y="245" text-anchor="middle" font-family="Fraunces" font-size="15" letter-spacing="4" fill="var(--maroon)">COLLEGE</text>
+          <text x="200" y="212" text-anchor="middle" font-family="Fraunces" font-size="64" font-weight="600" fill="var(--ink)">A</text>
+          <path d="M 130 175 Q 200 195 270 175" stroke="var(--brass)" stroke-width="1.5" fill="none"/>
+          <path d="M 130 225 Q 200 205 270 225" stroke="var(--brass)" stroke-width="1.5" fill="none"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== NOTICE STRIP ===================== -->
+  <div class="notice-strip">
+    <div class="notice-track">
+      <span><b>Notice —</b> Spring term registration closes 14 August</span>
+      <span><b>Notice —</b> Faculty senate meets 3 August, Founders Hall</span>
+      <span><b>Notice —</b> Scholarship applications open through September</span>
+      <span><b>Notice —</b> Library extends hours during exam period</span>
+      <span><b>Notice —</b> Spring term registration closes 14 August</span>
+      <span><b>Notice —</b> Faculty senate meets 3 August, Founders Hall</span>
+      <span><b>Notice —</b> Scholarship applications open through September</span>
+      <span><b>Notice —</b> Library extends hours during exam period</span>
+    </div>
+  </div>
+
+  <!-- ===================== ABOUT ===================== -->
+  <section class="about" id="about">
+    <div class="wrap about-grid">
+      <div class="about-figure">
+        <div>
+          <svg class="seal" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" stroke-width="1.5"/><circle cx="32" cy="32" r="23" stroke-width="1"/><text x="32" y="39" text-anchor="middle" class="seal-mark" font-size="22">A</text></svg>
+          <p class="quote" style="margin-top:24px;">"A college is measured not by its enrollment, but by what its graduates carry forward."</p>
+        </div>
+        <p class="attribution">— Founding charter, 1894</p>
+      </div>
+      <div class="about-copy">
+        <p class="eyebrow">About the College</p>
+        <h2 style="margin:14px 0 20px; font-size:32px;">Governed for clarity, run for people.</h2>
+        <p>Ashgrove College has operated as an independent, not-for-profit institution since 1894. This portal reflects that same governing philosophy: records that are easy to find, processes that are easy to follow, and a single source of truth for admissions, faculty, and academic administration.</p>
+        <p>Every department — from the registrar to residence life — works from the same underlying system, which keeps information consistent across applications, transcripts, timetables, and staff records.</p>
+        <div class="pillars">
+          <div class="pillar"><b>Unified Records</b><span>One student file, from application to alumni status.</span></div>
+          <div class="pillar"><b>Transparent Process</b><span>Every admissions and academic step is tracked and visible.</span></div>
+          <div class="pillar"><b>Accredited Standing</b><span>Reviewed and accredited on a five-year cycle.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><div class="divider"></div></div>
+
+  <!-- ===================== PROGRAMS ===================== -->
+  <section class="programs" id="programs">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Academic Programs</p>
+        <h2>Six schools, one standard of rigor.</h2>
+        <p>Undergraduate and graduate programs across the sciences, humanities, and professional studies. Each listing shows current seat availability for the upcoming term.</p>
+      </div>
+      <div class="program-grid">
+
+        <div class="program-card">
+          <span class="program-tag">School of Engineering</span>
+          <h3>Computer Science</h3>
+          <p>Systems, algorithms, and applied machine learning, with a required capstone in industry partnership.</p>
+          <div class="program-meta"><span>4 years</span><b>38 seats open</b></div>
+        </div>
+
+        <div class="program-card">
+          <span class="program-tag">School of Business</span>
+          <h3>Business Administration</h3>
+          <p>Finance, operations, and management theory grounded in case-based instruction.</p>
+          <div class="program-meta"><span>4 years</span><b>52 seats open</b></div>
+        </div>
+
+        <div class="program-card">
+          <span class="program-tag">School of Sciences</span>
+          <h3>Biochemistry</h3>
+          <p>Laboratory-intensive study of molecular processes, with early research placement.</p>
+          <div class="program-meta"><span>4 years</span><b>21 seats open</b></div>
+        </div>
+
+        <div class="program-card">
+          <span class="program-tag">School of Arts &amp; Letters</span>
+          <h3>English Literature</h3>
+          <p>Close reading and critical writing from classical texts through contemporary fiction.</p>
+          <div class="program-meta"><span>4 years</span><b>44 seats open</b></div>
+        </div>
+
+        <div class="program-card">
+          <span class="program-tag">School of Engineering</span>
+          <h3>Civil Engineering</h3>
+          <p>Structural design and materials science, with a licensed-practice practicum in the final year.</p>
+          <div class="program-meta"><span>4 years</span><b>17 seats open</b></div>
+        </div>
+
+        <div class="program-card">
+          <span class="program-tag">Graduate Studies</span>
+          <h3>M.A. in Public Policy</h3>
+          <p>Two-year graduate program combining economics, governance, and applied fieldwork.</p>
+          <div class="program-meta"><span>2 years</span><b>12 seats open</b></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ADMISSIONS ===================== -->
+  <section class="admissions" id="admissions">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Admissions</p>
+        <h2>Four steps, start to enrollment.</h2>
+        <p>The admissions process runs in a fixed order — each step must be completed before the next opens in your applicant file.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="num">01</div>
+          <h4>Submit Application</h4>
+          <p>Complete the online form with academic history and a personal statement. Allow 30 minutes.</p>
+        </div>
+        <div class="step">
+          <div class="num">02</div>
+          <h4>Records Review</h4>
+          <p>The registrar verifies transcripts and test scores. Most files clear within ten business days.</p>
+        </div>
+        <div class="step">
+          <div class="num">03</div>
+          <h4>Interview or Portfolio</h4>
+          <p>Select programs require a short interview or a portfolio submission, scheduled through your file.</p>
+        </div>
+        <div class="step">
+          <div class="num">04</div>
+          <h4>Decision &amp; Enrollment</h4>
+          <p>Decisions are released on a rolling basis. Accepted students confirm a seat with a deposit.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FACULTY ===================== -->
+  <section class="faculty" id="faculty">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Faculty</p>
+        <h2>Taught by people who still publish.</h2>
+        <p>A sample of instructors currently teaching first-year courses across the college.</p>
+      </div>
+      <div class="faculty-grid">
+        <div class="faculty-card">
+          <div class="avatar"><span>M</span></div>
+          <h4>Dr. Miriam Okafor</h4>
+          <p class="role">Chair, Computer Science</p>
+          <p>Distributed systems and formal verification; twelve years at Ashgrove.</p>
+        </div>
+        <div class="faculty-card">
+          <div class="avatar"><span>R</span></div>
+          <h4>Dr. Rowan Petrov</h4>
+          <p class="role">Professor, Biochemistry</p>
+          <p>Protein folding research; principal investigator on two active grants.</p>
+        </div>
+        <div class="faculty-card">
+          <div class="avatar"><span>H</span></div>
+          <h4>Dr. Helena Cruz</h4>
+          <p class="role">Associate Professor, Literature</p>
+          <p>Nineteenth-century fiction; faculty advisor to the college review.</p>
+        </div>
+        <div class="faculty-card">
+          <div class="avatar"><span>D</span></div>
+          <h4>Dr. Desmond Blake</h4>
+          <p class="role">Professor, Business Administration</p>
+          <p>Operations strategy; former advisor to three regional manufacturers.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CONTACT ===================== -->
+  <section class="contact" id="contact">
+    <div class="wrap contact-grid">
+      <div>
+        <p class="eyebrow">Get in Touch</p>
+        <h2 style="margin:14px 0 30px; font-size:30px;">Reach the right office directly.</h2>
+
+        <div class="info-block">
+          <h3>Office of Admissions</h3>
+          <p>admissions@ashgrove.edu · +1 (555) 019-2244</p>
+          <p>Open weekdays, 9:00 – 17:00</p>
+        </div>
+        <div class="info-block">
+          <h3>Registrar</h3>
+          <p>registrar@ashgrove.edu · +1 (555) 019-2255</p>
+          <p>Transcripts, enrollment verification, and records</p>
+        </div>
+        <div class="info-block">
+          <h3>Campus Address</h3>
+          <p>14 Founders Walk, Ashgrove, ME 04101</p>
+        </div>
+      </div>
+
+      <form onsubmit="return false;">
+        <div class="field-row">
+          <div class="field">
+            <label for="fname">First name</label>
+            <input id="fname" type="text" placeholder="Jordan" required>
+          </div>
+          <div class="field">
+            <label for="lname">Last name</label>
+            <input id="lname" type="text" placeholder="Lee" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="email">Email address</label>
+          <input id="email" type="email" placeholder="you@example.com" required>
+        </div>
+        <div class="field">
+          <label for="dept">Which office should we route this to?</label>
+          <select id="dept">
+            <option>Admissions</option>
+            <option>Registrar</option>
+            <option>Financial Aid</option>
+            <option>Faculty Affairs</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="msg">Message</label>
+          <textarea id="msg" rows="4" placeholder="How can we help?"></textarea>
+        </div>
+        <button class="btn btn-primary" type="submit">Send Message</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <svg class="seal" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" stroke-width="1.5"/><circle cx="32" cy="32" r="23" stroke-width="1"/><text x="32" y="39" text-anchor="middle" class="seal-mark" font-size="22">A</text></svg>
+            <span style="font-family:var(--display); font-size:18px;">Ashgrove College</span>
+          </div>
+          <p style="font-size:13.5px; max-width:280px;">An independent college serving 6,400 students across six schools since 1894.</p>
+        </div>
+        <div class="footer-col">
+          <h5>Academics</h5>
+          <a href="#programs">Programs</a>
+          <a href="#">Academic Calendar</a>
+          <a href="#">Course Catalog</a>
+        </div>
+        <div class="footer-col">
+          <h5>Admissions</h5>
+          <a href="#admissions">How to Apply</a>
+          <a href="#">Tuition &amp; Aid</a>
+          <a href="#">Visit Campus</a>
+        </div>
+        <div class="footer-col">
+          <h5>College</h5>
+          <a href="#about">About</a>
+          <a href="#faculty">Faculty</a>
+          <a href="#contact">Contact</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Ashgrove College. All rights reserved.</span>
+        <span>14 Founders Walk, Ashgrove, ME 04101</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Minimal mobile nav toggle
+    const toggle = document.querySelector('.nav-toggle');
+    const links = document.querySelector('.nav-links');
+    if (toggle) {
+      toggle.addEventListener('click', () => {
+        const open = links.style.display === 'flex';
+        links.style.display = open ? 'none' : 'flex';
+        links.style.cssText += open ? '' : 'flex-direction:column; position:absolute; top:64px; left:0; right:0; background:var(--paper); padding:20px 32px; border-bottom:1px solid var(--line);';
+      });
+    }
+  </script>
+
+</body>
+</html>
